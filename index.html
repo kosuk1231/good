@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>열매똑똑 추첨 | 서울특별시사회복지사협회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* ───────── 토큰 (포스터 팔레트) ───────── */
+  :root{
+    --cream:      #f6efde;   /* 배경 */
+    --cream-2:    #f1e9d2;
+    --ink:        #1a1a1a;
+    --ink-soft:   #2a2a2a;
+
+    /* 약통(pill) 색 — 포스터에서 추출 */
+    --coral:      #f8a78a;   /* 살구 */
+    --peach:      #f5c8a3;
+    --orange:     #f08a5d;   /* 진한 오렌지 */
+    --lime:       #c9d860;   /* 라임 */
+    --pink:       #f4a8b7;   /* 분홍 */
+    --rose:       #ec5e5e;   /* 핵심 레드 (제목색) */
+    --line:       rgba(26,26,26,.12);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    color: var(--ink);
+    background: var(--cream);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* 배경 — 부드러운 약통 블롭 + 미세 노이즈 */
+  body::before{
+    content:"";
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(420px 200px at 8% 12%,  var(--peach) 0%, transparent 70%),
+      radial-gradient(380px 200px at 92% 18%, var(--lime) 0%, transparent 70%),
+      radial-gradient(500px 240px at 92% 82%, var(--coral) 0%, transparent 70%),
+      radial-gradient(360px 200px at 12% 88%, var(--pink) 0%, transparent 70%);
+    opacity: .55;
+    z-index: -2;
+  }
+  body::after{
+    content:"";
+    position: fixed; inset:0;
+    background-image: radial-gradient(rgba(0,0,0,.04) 1px, transparent 1.2px);
+    background-size: 3px 3px;
+    pointer-events: none;
+    z-index: -1;
+    opacity: .55;
+  }
+
+  .wrap{
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 36px 70px;
+    position: relative;
+  }
+
+  /* ───────── 헤더 ───────── */
+  header.top{
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+    padding-bottom: 22px;
+    border-bottom: 1.5px solid var(--ink);
+    margin-bottom: 28px;
+  }
+  .brand .eyebrow{
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: .02em;
+  }
+  .brand .eyebrow strong{
+    color: var(--rose);
+    font-weight: 700;
+  }
+  .brand h1{
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(46px, 7vw, 92px);
+    line-height: .95;
+    letter-spacing: -.01em;
+    color: var(--ink);
+    margin-top: 10px;
+  }
+  .brand h1 .accent{
+    color: var(--rose);
+  }
+  .brand h1 .small{
+    font-size: .55em;
+    display: inline-block;
+    transform: translateY(-.15em);
+    margin-left: .15em;
+    color: var(--ink-soft);
+  }
+  .meta{
+    text-align: right;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+  .meta .row{ display:flex; gap:8px; align-items:center; justify-content:flex-end; }
+  .meta b{ color: var(--ink); font-weight: 700; }
+  .meta .pill{
+    display: inline-block;
+    padding: 4px 12px;
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+  .meta .clock{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ───────── 컨트롤 패널 (약통 모양 카드) ───────── */
+  .panel{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) auto;
+    gap: 14px;
+    align-items: stretch;
+    margin-bottom: 30px;
+  }
+  .stat{
+    position: relative;
+    padding: 18px 22px 18px 26px;
+    background: white;
+    border-radius: 999px 999px 999px 999px / 80px 80px 80px 80px;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.9) inset,
+      0 10px 24px rgba(26,26,26,.08);
+    border: 1.5px solid var(--ink);
+    overflow: hidden;
+  }
+  .stat::before{
+    content:"";
+    position: absolute;
+    left: -10px; top: 50%;
+    width: 44px; height: 44px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: var(--coral);
+    border: 1.5px solid var(--ink);
+  }
+  .stat:nth-child(2)::before{ background: var(--lime); }
+  .stat:nth-child(3)::before{ background: var(--pink); }
+
+  .stat .label{
+    margin-left: 38px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: .25em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .stat .value{
+    margin-left: 38px;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--ink);
+    margin-top: 4px;
+    letter-spacing: -.01em;
+  }
+  .stat .value small{
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-left: 6px;
+  }
+
+  .actions{ display:flex; gap:10px; align-items:center; }
+
+  button{
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: .02em;
+    padding: 14px 28px;
+    border: 1.5px solid var(--ink);
+    background: var(--rose);
+    color: white;
+    cursor: pointer;
+    border-radius: 999px;
+    transition: transform .15s ease, box-shadow .25s ease, background .15s ease;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  button:hover:not(:disabled){
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  button:active:not(:disabled){
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+    box-shadow: 4px 4px 0 rgba(26,26,26,.3);
+  }
+  button.ghost{
+    background: white;
+    color: var(--ink);
+  }
+
+  /* ───────── 무대 ───────── */
+  .stage{
+    position: relative;
+    min-height: 60vh;
+    border: 1.5px solid var(--ink);
+    border-radius: 24px;
+    background: white;
+    padding: 40px 36px;
+    overflow: hidden;
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+  /* 무대 모서리 약통 장식 */
+  .stage::before{
+    content:"";
+    position: absolute;
+    top: -30px; right: -40px;
+    width: 180px; height: 80px;
+    background: var(--lime);
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    transform: rotate(20deg);
+    opacity: .85;
+  }
+  .stage::after{
+    content:"";
+    position: absolute;
+    bottom: -30px; left: -40px;
+    width: 200px; height: 80px;
+    background: var(--coral);
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    transform: rotate(15deg);
+    opacity: .85;
+  }
+
+  .stage-inner{
+    position: relative;
+    z-index: 1;
+  }
+
+  .stage-title{
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--rose);
+    letter-spacing: .35em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .stage-sub{
+    text-align: center;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin-bottom: 30px;
+  }
+
+  /* 대기 화면 */
+  .idle-art{
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height: 42vh; text-align:center;
+    padding: 20px 0;
+  }
+  .idle-art .seal{
+    position: relative;
+    width: 160px; height: 160px;
+    margin-bottom: 28px;
+  }
+  .idle-art .seal .blob{
+    position: absolute; inset: 0;
+    background: var(--coral);
+    border-radius: 999px;
+    border: 1.5px solid var(--ink);
+    transform: rotate(-12deg);
+  }
+  .idle-art .seal .blob:nth-child(2){
+    background: var(--lime);
+    transform: rotate(15deg) scale(.85);
+    opacity: .9;
+  }
+  .idle-art .seal .word{
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 44px;
+    color: var(--ink);
+    z-index: 2;
+    letter-spacing: -.02em;
+  }
+  .idle-art h2{
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(32px, 4vw, 44px);
+    color: var(--ink);
+    margin-bottom: 12px;
+    letter-spacing: -.01em;
+    line-height: 1.1;
+  }
+  .idle-art h2 em{
+    font-style: normal;
+    color: var(--rose);
+  }
+  .idle-art p{
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    max-width: 580px;
+  }
+  .idle-art p strong{
+    background: var(--lime);
+    padding: 1px 8px;
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* 카운트다운 */
+  .countdown{
+    display: none;
+    align-items:center; justify-content:center;
+    min-height: 42vh;
+    flex-direction: column;
+  }
+  .countdown.active{ display:flex; }
+  .countdown .num-wrap{
+    position: relative;
+    width: clamp(280px, 38vw, 460px);
+    height: clamp(280px, 38vw, 460px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .countdown .num-wrap .blob-bg{
+    position: absolute; inset: 0;
+    background: var(--rose);
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    animation: blobPop .9s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .countdown .num{
+    position: relative;
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(180px, 26vw, 320px);
+    line-height: 1;
+    color: white;
+    z-index: 2;
+    animation: numPop .9s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .countdown .label{
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+    letter-spacing: .4em;
+    margin-top: 26px;
+    text-transform: uppercase;
+  }
+  @keyframes numPop{
+    0%   { transform: scale(.4); opacity: 0; filter: blur(20px); }
+    40%  { transform: scale(1.12); opacity: 1; filter: blur(0); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes blobPop{
+    0%   { transform: scale(.5) rotate(-15deg); opacity: 0; }
+    40%  { transform: scale(1.05) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  /* 셔플 화면 */
+  .shuffle{
+    display:none;
+    min-height: 42vh;
+    align-items:center; justify-content:center;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .shuffle.active{ display:flex; }
+  .shuffle .hint{
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--rose);
+    letter-spacing: .4em;
+    text-transform: uppercase;
+  }
+  .shuffle .reel-wrap{
+    background: var(--lime);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 28px 56px;
+    box-shadow: 6px 6px 0 var(--ink);
+    min-width: min(80vw, 700px);
+    text-align: center;
+  }
+  .shuffle .reel{
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: -.01em;
+  }
+  .shuffle .reel em{
+    font-style: normal;
+    font-size: .55em;
+    color: var(--ink-soft);
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .shuffle .progress{
+    width: min(70vw, 600px);
+    height: 8px;
+    background: var(--cream-2);
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .shuffle .progress span{
+    display:block; height:100%; width: 0%;
+    background: var(--rose);
+    transition: width .15s linear;
+  }
+
+  /* ───────── 결과 ───────── */
+  .result{ display: none; }
+  .result.active{ display:block; }
+
+  .result-head{
+    text-align:center;
+    margin-bottom: 32px;
+    animation: fadeUp .8s ease both;
+  }
+  .result-head .ribbon{
+    display:inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: .35em;
+    padding: 8px 20px;
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .result-head h2{
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: clamp(44px, 6vw, 76px);
+    color: var(--ink);
+    margin-top: 18px;
+    line-height: 1;
+    letter-spacing: -.01em;
+  }
+  .result-head h2 em{
+    font-style: normal;
+    color: var(--rose);
+  }
+
+  .grid{
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 1100px){ .grid{ grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 820px) { .grid{ grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 560px) { .grid{ grid-template-columns: repeat(2, 1fr); } }
+
+  /* 다양한 카드 색을 순환 적용 */
+  .card{
+    position: relative;
+    padding: 22px 16px 18px;
+    background: white;
+    border: 1.5px solid var(--ink);
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 4px 4px 0 var(--ink);
+    opacity: 0;
+    transform: translateY(20px) scale(.9);
+    animation: cardIn .65s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .card:nth-child(5n+1) .badge{ background: var(--coral); }
+  .card:nth-child(5n+2) .badge{ background: var(--lime); }
+  .card:nth-child(5n+3) .badge{ background: var(--pink); }
+  .card:nth-child(5n+4) .badge{ background: var(--peach); }
+  .card:nth-child(5n+5) .badge{ background: var(--orange); }
+
+  .card .num{
+    position: absolute;
+    top: 10px; left: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: .12em;
+  }
+  .card .star{
+    position: absolute;
+    top: 10px; right: 14px;
+    font-size: 14px;
+    color: var(--rose);
+  }
+  .card .name{
+    font-family: 'Black Han Sans', sans-serif;
+    font-size: 24px;
+    color: var(--ink);
+    margin-top: 16px;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+  }
+  .card .org{
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    line-height: 1.5;
+    min-height: 1.5em;
+    word-break: keep-all;
+  }
+  .card .badge{
+    margin: 14px auto 0;
+    display: inline-block;
+    padding: 4px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--ink);
+    letter-spacing: .08em;
+  }
+
+  @keyframes cardIn{
+    0%   { opacity:0; transform: translateY(30px) scale(.85) rotate(-3deg); filter: blur(6px); }
+    60%  { opacity:1; transform: translateY(-4px) scale(1.03) rotate(.5deg); filter: blur(0); }
+    100% { opacity:1; transform: translateY(0) scale(1) rotate(0); }
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform: translateY(14px); }
+    to  { opacity:1; transform: translateY(0); }
+  }
+
+  /* 토스트 */
+  .toast{
+    position: fixed; top: 24px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--cream);
+    padding: 14px 22px;
+    border-radius: 999px;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 100;
+    box-shadow: 4px 4px 0 var(--rose);
+    border: 1.5px solid var(--ink);
+    display: none;
+    max-width: 90vw;
+  }
+  .toast.show{ display:block; animation: fadeUp .4s ease; }
+
+  footer{
+    margin-top: 44px;
+    padding-top: 22px;
+    border-top: 1.5px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  footer em{ color: var(--rose); font-style:normal; font-weight: 700; }
+
+  /* 컨페티 */
+  .confetti{
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 200;
+    overflow: hidden;
+  }
+  .confetti span{
+    position: absolute;
+    top: -20px;
+    width: 10px; height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--ink);
+    opacity: 0;
+    animation: fall linear forwards;
+  }
+  @keyframes fall{
+    0%   { opacity: 1; transform: translateY(-20px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(110vh) rotate(720deg); }
+  }
+
+  /* 인쇄 */
+  @media print{
+    body::before, body::after{ display:none; }
+    body{ background: white; }
+    .panel, header.top .meta, .actions, footer{ display:none; }
+    .stage{ box-shadow: none; border: 1.5px solid var(--ink); }
+    .stage::before, .stage::after{ display:none; }
+    .card{ box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header class="top">
+      <div class="brand">
+        <div class="eyebrow">서울시 복지기관 및 단체 업무효율증진을 위한 디지털역량강화사업 · <strong>열매똑똑 Smart Work</strong> 2차년도 성과공유회</div>
+        <h1>40인 <span class="accent">추첨</span><span class="small">抽籤</span></h1>
+      </div>
+      <div class="meta">
+        <div class="row"><b>서울특별시사회복지사협회</b></div>
+        <div class="row clock" id="clock">—</div>
+        <div class="row">SEED <span class="pill" id="seedPill">—</span></div>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="stat">
+        <div class="label">참여(Y)</div>
+        <div class="value" id="eligibleCount">—<small>명</small></div>
+      </div>
+      <div class="stat">
+        <div class="label">추첨인원</div>
+        <div class="value">40<small>명</small></div>
+      </div>
+      <div class="stat">
+        <div class="label">상태</div>
+        <div class="value" id="statusVal" style="font-size:26px; padding-top:10px;">대기</div>
+      </div>
+      <div class="actions">
+        <button id="btnReload" class="ghost" type="button">목록 새로고침</button>
+        <button id="btnDraw" type="button" disabled>추첨 시작</button>
+      </div>
+    </section>
+
+    <main class="stage">
+      <div class="stage-inner">
+        <div class="stage-title">— 공정 추첨 —</div>
+        <div class="stage-sub">무작위 · 투명 · 모두가 함께 보는 추첨</div>
+
+        <!-- 대기 화면 -->
+        <div class="idle-art" id="idleScreen">
+          <div class="seal">
+            <div class="blob"></div>
+            <div class="blob"></div>
+            <div class="word">추첨</div>
+          </div>
+          <h2>추첨을 <em>준비하고</em> 있어요</h2>
+          <p>
+            상단 <strong>추첨 시작</strong> 버튼을 누르면<br>
+            참여 의사를 밝히신 분들 중 무작위 40명이 동시에 발표됩니다.<br>
+            결과는 그대로 캡처하거나 인쇄해 보관할 수 있어요.
+          </p>
+        </div>
+
+        <!-- 카운트다운 -->
+        <div class="countdown" id="countdownScreen">
+          <div class="num-wrap">
+            <div class="blob-bg"></div>
+            <div class="num" id="countdownNum">3</div>
+          </div>
+          <div class="label" id="countdownLabel">Get Ready</div>
+        </div>
+
+        <!-- 셔플 -->
+        <div class="shuffle" id="shuffleScreen">
+          <div class="hint">Shuffling</div>
+          <div class="reel-wrap">
+            <div class="reel" id="shuffleReel">—</div>
+          </div>
+          <div class="progress"><span id="shuffleBar"></span></div>
+        </div>
+
+        <!-- 결과 -->
+        <div class="result" id="resultScreen">
+          <div class="result-head">
+            <div class="ribbon">FINAL · 40 SELECTED</div>
+            <h2>당첨자 <em>발표</em></h2>
+          </div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div>© 서울특별시사회복지사협회 · 열매똑똑 2차년도 성과공유회</div>
+      <div><em>Drawn fairly</em> with cryptographic randomness</div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="confetti" id="confetti"></div>
+
+<script src="./config.js"></script>
+<script>
+/* ════════════════════════════════════════════════════
+ *  설정
+ * ════════════════════════════════════════════════════ */
+
+// 설정은 config.js 에서 불러옵니다.
+const API_URL  = (window.LOTTERY_CONFIG && window.LOTTERY_CONFIG.API_URL)  || '';
+const DRAW_SIZE = (window.LOTTERY_CONFIG && window.LOTTERY_CONFIG.DRAW_SIZE) || 40;
+
+/* ════════════════════════════════════════════════════
+ *  상태
+ * ════════════════════════════════════════════════════ */
+let candidates = [];
+let drawing = false;
+
+/* ════════════════════════════════════════════════════
+ *  유틸
+ * ════════════════════════════════════════════════════ */
+const $  = (s) => document.querySelector(s);
+
+function toast(msg, ms = 3500){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove('show'), ms);
+}
+
+function tick(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  $('#clock').textContent =
+    `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+setInterval(tick, 1000); tick();
+
+function secureShuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const r = new Uint32Array(1);
+    crypto.getRandomValues(r);
+    const j = r[0] % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showScreen(name){
+  ['idleScreen','countdownScreen','shuffleScreen','resultScreen'].forEach(id=>{
+    $('#'+id).classList.remove('active');
+    $('#'+id).style.display = (id === name + 'Screen') ? '' : 'none';
+  });
+  if (name) $('#' + name + 'Screen').classList.add('active');
+}
+
+/* ════════════════════════════════════════════════════
+ *  데이터 로드
+ * ════════════════════════════════════════════════════ */
+async function loadCandidates(){
+  if (!API_URL){
+    toast('API_URL 이 설정되지 않았습니다. 코드 상단에 Apps Script 웹앱 URL 을 입력하세요.', 6000);
+    return;
+  }
+  $('#btnReload').disabled = true;
+  $('#statusVal').textContent = '불러오는 중';
+  try{
+    // ?mode=lottery 자동 부착
+    const url = API_URL + (API_URL.indexOf('mode=lottery') >= 0 ? '' :
+                            (API_URL.indexOf('?') >= 0 ? '&' : '?') + 'mode=lottery');
+    const res = await fetch(url, { method:'GET' });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '데이터 오류');
+    candidates = data.candidates || [];
+    $('#eligibleCount').innerHTML = `${candidates.length}<small>명</small>`;
+    $('#statusVal').textContent = candidates.length >= DRAW_SIZE ? '준비 완료' : '대상자 부족';
+    $('#btnDraw').disabled = candidates.length < DRAW_SIZE;
+    if (candidates.length < DRAW_SIZE){
+      toast(`참여 의사(Y) 인원이 ${candidates.length}명입니다. 추첨에는 최소 ${DRAW_SIZE}명이 필요합니다.`, 5000);
+    }
+  } catch(err){
+    console.error(err);
+    toast('목록을 불러오지 못했습니다: ' + err.message, 6000);
+    $('#statusVal').textContent = '오류';
+  } finally {
+    $('#btnReload').disabled = false;
+  }
+}
+
+/* ════════════════════════════════════════════════════
+ *  추첨 실행
+ * ════════════════════════════════════════════════════ */
+async function runDraw(){
+  if (drawing) return;
+  if (candidates.length < DRAW_SIZE){
+    toast('대상자가 ' + DRAW_SIZE + '명 미만입니다.');
+    return;
+  }
+  drawing = true;
+  $('#btnDraw').disabled = true;
+  $('#btnReload').disabled = true;
+  $('#statusVal').textContent = '추첨 중';
+
+  const seedBuf = new Uint32Array(2);
+  crypto.getRandomValues(seedBuf);
+  const seed = (seedBuf[0].toString(16) + seedBuf[1].toString(16)).toUpperCase().slice(0,12);
+  $('#seedPill').textContent = seed;
+
+  showScreen('countdown');
+  await countdown();
+
+  showScreen('shuffle');
+  const winners = secureShuffle(candidates).slice(0, DRAW_SIZE);
+  await shuffleAnimation(2800);
+
+  showScreen('result');
+  renderResults(winners);
+  fireConfetti();
+  $('#statusVal').textContent = '발표 완료';
+  drawing = false;
+  $('#btnReload').disabled = false;
+}
+
+function countdown(){
+  return new Promise(resolve=>{
+    const seq = [
+      { n:'3', label:'READY' },
+      { n:'2', label:'SET' },
+      { n:'1', label:'GO' }
+    ];
+    let i = 0;
+    const step = () => {
+      if (i >= seq.length) return resolve();
+      const numEl  = $('#countdownNum');
+      const blobEl = document.querySelector('#countdownScreen .blob-bg');
+      const labEl  = $('#countdownLabel');
+      [numEl, blobEl].forEach(el => { el.style.animation = 'none'; });
+      labEl.textContent = seq[i].label;
+      void numEl.offsetWidth;
+      numEl.textContent = seq[i].n;
+      numEl.style.animation = '';
+      blobEl.style.animation = '';
+      i++;
+      setTimeout(step, 900);
+    };
+    step();
+  });
+}
+
+function shuffleAnimation(durationMs){
+  return new Promise(resolve=>{
+    const reel = $('#shuffleReel');
+    const bar  = $('#shuffleBar');
+    const t0 = performance.now();
+    const tick = () => {
+      const t = performance.now() - t0;
+      const p = Math.min(t / durationMs, 1);
+      bar.style.width = (p * 100).toFixed(1) + '%';
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      if (pick) reel.innerHTML = pick.name + (pick.org ? ' <em>' + pick.org + '</em>' : '');
+      if (p < 1) requestAnimationFrame(tick);
+      else resolve();
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+function renderResults(list){
+  const grid = $('#grid');
+  grid.innerHTML = '';
+  list.forEach((p, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = (idx * 35) + 'ms';
+    card.innerHTML = `
+      <span class="num">No.${String(idx+1).padStart(2,'0')}</span>
+      <span class="star">✦</span>
+      <div class="name">${escapeHtml(p.name)}</div>
+      <div class="org">${escapeHtml(p.org || '')}</div>
+      <div class="badge">당첨</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* ════════════════════════════════════════════════════
+ *  컨페티
+ * ════════════════════════════════════════════════════ */
+function fireConfetti(){
+  const root = $('#confetti');
+  root.innerHTML = '';
+  const colors = ['#f8a78a','#c9d860','#f4a8b7','#f5c8a3','#ec5e5e','#f08a5d'];
+  for (let i = 0; i < 80; i++){
+    const s = document.createElement('span');
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.background = colors[Math.floor(Math.random()*colors.length)];
+    s.style.animationDuration = (3 + Math.random()*3) + 's';
+    s.style.animationDelay = (Math.random()*0.8) + 's';
+    s.style.transform = `rotate(${Math.random()*360}deg)`;
+    root.appendChild(s);
+  }
+  setTimeout(()=>{ root.innerHTML=''; }, 7000);
+}
+
+/* ════════════════════════════════════════════════════
+ *  부팅
+ * ════════════════════════════════════════════════════ */
+document.getElementById('btnDraw').addEventListener('click', runDraw);
+document.getElementById('btnReload').addEventListener('click', loadCandidates);
+window.addEventListener('keydown', (e)=>{
+  if (e.key === ' ' && !drawing && !$('#btnDraw').disabled){
+    e.preventDefault();
+    runDraw();
+  }
+});
+
+loadCandidates();
+</script>
+</body>
+</html>
