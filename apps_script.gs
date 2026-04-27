@@ -77,12 +77,14 @@ function getLotteryCandidates() {
   range.forEach(function (row, idx) {
     const name = String(row[0] || '').trim();              // D
     const org  = String(row[1] || '').trim();              // E
+    const phone = String(row[2] || '').trim();             // F
     const flag = String(row[4] || '').trim().toUpperCase(); // H
     if (flag === 'Y' && name) {
       candidates.push({
         rowNumber: idx + 2,
         name: name,
         org: org,
+        phone: phone,
         display: org ? (name + '(' + org + ')') : name
       });
     }
